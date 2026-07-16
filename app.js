@@ -1,12 +1,121 @@
 /**
  * GlassOS — macOS-style liquid glass desktop shell
- * Vanilla JS window manager + dock + menus
+ * Vanilla JS window manager + dock + menus + wallpapers
  */
 
 (() => {
   "use strict";
 
-  // ── App registry (add new apps here) ──────────────────────────
+  // ── Wallpapers ────────────────────────────────────────────────
+
+  const WALLPAPERS = [
+    {
+      id: "aurora",
+      name: "Aurora",
+      base: "linear-gradient(160deg, #1a1440 0%, #0d2847 35%, #0a3d4a 65%, #1a1040 100%)",
+      b1: "radial-gradient(circle, #6b5cff 0%, #3d2db8 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #00c2ff 0%, #0066aa 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #ff4d8d 0%, #a02060 50%, transparent 70%)",
+    },
+    {
+      id: "sunset",
+      name: "Sunset",
+      base: "linear-gradient(180deg, #1a0a20 0%, #4a1530 30%, #c44b2b 60%, #f0a060 100%)",
+      b1: "radial-gradient(circle, #ff6b4a 0%, #c43020 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #ffb347 0%, #e07020 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #9b3d8a 0%, #4a1a50 50%, transparent 70%)",
+    },
+    {
+      id: "ocean",
+      name: "Ocean",
+      base: "linear-gradient(180deg, #041828 0%, #0a3a55 40%, #0d6a7a 70%, #1a9aaa 100%)",
+      b1: "radial-gradient(circle, #2ee6c8 0%, #0a8a9a 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #3aa0ff 0%, #1050a0 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #80ffe0 0%, #208070 50%, transparent 70%)",
+    },
+    {
+      id: "forest",
+      name: "Forest",
+      base: "linear-gradient(160deg, #0a180c 0%, #1a3a20 40%, #2d5a30 70%, #0f2014 100%)",
+      b1: "radial-gradient(circle, #4ade80 0%, #166534 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #86efac 0%, #14532d 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #a3e635 0%, #3f6212 50%, transparent 70%)",
+    },
+    {
+      id: "midnight",
+      name: "Midnight",
+      base: "linear-gradient(160deg, #050510 0%, #0c0c22 40%, #12122e 70%, #080818 100%)",
+      b1: "radial-gradient(circle, #6366f1 0%, #1e1b4b 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #a78bfa 0%, #2e1065 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #c4b5fd 0%, #312e81 50%, transparent 70%)",
+    },
+    {
+      id: "rose",
+      name: "Rose",
+      base: "linear-gradient(145deg, #2a1020 0%, #5c1a3a 35%, #a03060 65%, #301020 100%)",
+      b1: "radial-gradient(circle, #fb7185 0%, #9f1239 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #f9a8d4 0%, #9d174d 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #fda4af 0%, #881337 50%, transparent 70%)",
+    },
+    {
+      id: "mono",
+      name: "Mono",
+      base: "linear-gradient(160deg, #1a1a1e 0%, #2a2a32 40%, #3a3a44 70%, #18181c 100%)",
+      b1: "radial-gradient(circle, #a1a1aa 0%, #3f3f46 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #d4d4d8 0%, #52525b 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #71717a 0%, #27272a 50%, transparent 70%)",
+    },
+    {
+      id: "solar",
+      name: "Solar",
+      base: "linear-gradient(180deg, #1a1008 0%, #4a2808 30%, #c47820 60%, #f0c040 100%)",
+      b1: "radial-gradient(circle, #fbbf24 0%, #b45309 40%, transparent 70%)",
+      b2: "radial-gradient(circle, #fde68a 0%, #d97706 45%, transparent 70%)",
+      b3: "radial-gradient(circle, #f59e0b 0%, #78350f 50%, transparent 70%)",
+    },
+    {
+      id: "flowers",
+      name: "Flowers",
+      pattern: true,
+      base: "url(https://raw.githubusercontent.com/lucasromerodb/liquid-glass-effect-macos/refs/heads/main/assets/flowers.jpg) center/cover",
+      b1: "radial-gradient(circle, #f9a8d4 0%, transparent 70%)",
+      b2: "radial-gradient(circle, #86efac 0%, transparent 70%)",
+      b3: "radial-gradient(circle, #fde68a 0%, transparent 70%)",
+    },
+    {
+      id: "spring",
+      name: "Spring",
+      pattern: true,
+      base: "linear-gradient(135deg, #c4e8f0 0%, #f0d4e8 50%, #e8f0c4 100%)",
+      b1: "radial-gradient(circle, #f9a8d4 0%, transparent 70%)",
+      b2: "radial-gradient(circle, #86efac 0%, transparent 70%)",
+      b3: "radial-gradient(circle, #93c5fd 0%, transparent 70%)",
+    },
+    {
+      id: "vectors",
+      name: "Vectors",
+      pattern: true,
+      base: "linear-gradient(160deg, #1a2840 0%, #2a4060 50%, #1a3050 100%)",
+      b1: "radial-gradient(circle, #60a5fa 0%, transparent 70%)",
+      b2: "radial-gradient(circle, #a78bfa 0%, transparent 70%)",
+      b3: "radial-gradient(circle, #34d399 0%, transparent 70%)",
+    },
+  ];
+
+  const WP_KEY = "glassos-wallpaper";
+  const WP_ANIM_KEY = "glassos-wp-anim";
+
+  let currentWallpaper =
+    localStorage.getItem(WP_KEY) ||
+    (WALLPAPERS.some((w) => w.id === "aurora") ? "aurora" : WALLPAPERS[0].id);
+
+  if (!WALLPAPERS.some((w) => w.id === currentWallpaper)) {
+    currentWallpaper = "aurora";
+  }
+
+  let wallpaperAnim = localStorage.getItem(WP_ANIM_KEY) !== "0";
+
+  // ── App registry ──────────────────────────────────────────────
 
   const APPS = {
     finder: {
@@ -34,7 +143,7 @@
             </aside>
             <div class="finder-content">
               <h2>Home</h2>
-              <p>Welcome to GlassOS. This is a liquid-glass desktop shell — tell me what apps and features to add next.</p>
+              <p>Welcome to GlassOS. Open <strong>Wallpaper</strong> from the dock or right‑click the desktop to change your background.</p>
               <div class="finder-grid">
                 <div class="finder-file"><div class="finder-file-icon">📁</div>Projects</div>
                 <div class="finder-file"><div class="finder-file-icon">📁</div>Pictures</div>
@@ -97,6 +206,22 @@
       },
     },
 
+    wallpaper: {
+      id: "wallpaper",
+      name: "Wallpaper",
+      title: "Wallpaper",
+      dockLabel: "Wallpaper",
+      width: 560,
+      height: 480,
+      minWidth: 400,
+      minHeight: 360,
+      dockClass: "wallpaper",
+      dockGlyph: "◈",
+      render(body) {
+        renderWallpaperApp(body);
+      },
+    },
+
     about: {
       id: "about",
       name: "About",
@@ -113,35 +238,43 @@
           <div class="about-body">
             <div class="about-logo" aria-hidden="true">✦</div>
             <h2>GlassOS</h2>
-            <div class="version">Version 1.0 — Liquid Glass</div>
-            <p>A macOS-inspired desktop built with vanilla HTML, CSS, and JavaScript. Frosted panels, traffic lights, dock magnification, and a real window manager.</p>
-            <div class="hint">Tell me what to add — apps, widgets, wallpapers, sounds, file system…</div>
+            <div class="version">Version 1.1 — Liquid Glass</div>
+            <p>A macOS-inspired desktop with real liquid glass — SVG refraction, specular edges, animated wallpapers, and a window manager.</p>
+            <div class="hint">Try the <strong>Flowers</strong> wallpaper — glass panels refract the pattern underneath.</div>
           </div>`;
       },
     },
   };
 
-  const DOCK_ORDER = ["finder", "notes", "about", "|", "trash"];
+  const DOCK_ORDER = ["finder", "notes", "wallpaper", "about", "|", "trash"];
 
   // ── State ─────────────────────────────────────────────────────
 
   let zTop = 10;
-  /** @type {Map<string, { el: HTMLElement, appId: string, minimized: boolean }>} */
+  /** @type {Map<string, { el: HTMLElement, appId: string, minimized: boolean, maximized: boolean }>} */
   const windows = new Map();
   let focusedId = null;
   let windowSeq = 0;
+  let wallpaperBusy = false;
 
   // ── DOM refs ──────────────────────────────────────────────────
 
   const windowsRoot = document.getElementById("windowsRoot");
   const dockEl = document.getElementById("dock");
+  const dockItems = document.getElementById("dockItems");
   const clockEl = document.getElementById("clock");
   const dropdown = document.getElementById("dropdown");
+  const dropdownContent = document.getElementById("dropdownContent");
   const controlCenter = document.getElementById("controlCenter");
   const controlCenterBtn = document.getElementById("controlCenterBtn");
   const contextMenu = document.getElementById("contextMenu");
+  const contextContent = document.getElementById("contextContent");
   const desktop = document.getElementById("desktop");
   const menubarAppName = document.querySelector(".menu-app-name");
+  const wallpaperEl = document.getElementById("wallpaper");
+  const wallpaperFade = document.getElementById("wallpaperFade");
+  const bootVeil = document.getElementById("bootVeil");
+  const ccWallpaperStrip = document.getElementById("ccWallpaperStrip");
 
   // ── Utilities ─────────────────────────────────────────────────
 
@@ -159,11 +292,133 @@
 
   function closeOverlays() {
     dropdown.hidden = true;
-    dropdown.innerHTML = "";
+    if (dropdownContent) dropdownContent.innerHTML = "";
     controlCenter.hidden = true;
     contextMenu.hidden = true;
+    if (contextContent) contextContent.innerHTML = "";
     document.querySelectorAll(".menu-item[aria-expanded]").forEach((b) => {
       b.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  /** Liquid-glass layer stack for dynamic windows */
+  function liquidLayers(tintClass = "lg-tint-window") {
+    return `
+      <div class="lg-effect" aria-hidden="true"></div>
+      <div class="lg-tint ${tintClass}" aria-hidden="true"></div>
+      <div class="lg-shine" aria-hidden="true"></div>`;
+  }
+
+  // ── Wallpaper engine ──────────────────────────────────────────
+
+  function applyWallpaperAnimState() {
+    document.body.classList.toggle("wp-static", !wallpaperAnim);
+  }
+
+  function setWallpaper(id, { animate = true } = {}) {
+    if (!WALLPAPERS.some((w) => w.id === id)) return;
+    if (id === currentWallpaper && wallpaperEl.dataset.wallpaper === id) {
+      currentWallpaper = id;
+      syncWallpaperUI();
+      return;
+    }
+
+    // Instant switch — dual-layer crossfade + backdrop-filter caused flicker
+    currentWallpaper = id;
+    wallpaperEl.dataset.wallpaper = id;
+    wallpaperEl.classList.remove("wp-changing");
+    if (wallpaperFade) {
+      wallpaperFade.hidden = true;
+      wallpaperFade.style.opacity = "";
+      wallpaperFade.style.transition = "";
+      wallpaperFade.style.zIndex = "";
+    }
+    wallpaperEl.style.zIndex = "";
+    localStorage.setItem(WP_KEY, id);
+    wallpaperBusy = false;
+    syncWallpaperUI();
+  }
+
+  function thumbMarkup(wp) {
+    return `
+      <span class="thumb-inner" style="background:${wp.base}">
+        <span class="thumb-blob b1" style="background:${wp.b1}"></span>
+        <span class="thumb-blob b2" style="background:${wp.b2}"></span>
+        <span class="thumb-blob b3" style="background:${wp.b3}"></span>
+      </span>`;
+  }
+
+  function renderWallpaperApp(body) {
+    body.innerHTML = `
+      <div class="wallpaper-app">
+        <h2>Wallpaper</h2>
+        <p class="wp-sub">Pick a liquid‑glass desktop background. Choice is saved automatically.</p>
+        <div class="wallpaper-grid" id="wpGrid"></div>
+        <div class="wp-anim-toggle">
+          <div>
+            <label for="wpAnimSwitch">Motion</label>
+            <span class="wp-anim-hint">Animated blobs &amp; light drift</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wpAnimSwitch" ${wallpaperAnim ? "checked" : ""} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>`;
+
+    const grid = body.querySelector("#wpGrid");
+    WALLPAPERS.forEach((wp) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "wp-card" + (wp.id === currentWallpaper ? " active" : "");
+      card.dataset.wp = wp.id;
+      card.innerHTML = `
+        <span class="wp-card-preview">${thumbMarkup(wp)}</span>
+        <span class="wp-card-meta">
+          <span class="wp-card-name">${escapeHtml(wp.name)}</span>
+          <span class="wp-card-check" aria-hidden="true">✓</span>
+        </span>`;
+      card.addEventListener("click", () => setWallpaper(wp.id));
+      grid.appendChild(card);
+    });
+
+    body.querySelector("#wpAnimSwitch").addEventListener("change", (e) => {
+      wallpaperAnim = e.target.checked;
+      localStorage.setItem(WP_ANIM_KEY, wallpaperAnim ? "1" : "0");
+      applyWallpaperAnimState();
+    });
+  }
+
+  function syncWallpaperUI() {
+    // Wallpaper app cards
+    document.querySelectorAll(".wp-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.wp === currentWallpaper);
+    });
+    // Control center strip
+    ccWallpaperStrip.querySelectorAll(".cc-wp-thumb").forEach((t) => {
+      t.classList.toggle("active", t.dataset.wp === currentWallpaper);
+    });
+  }
+
+  function buildCcWallpaperStrip() {
+    ccWallpaperStrip.innerHTML = "";
+    WALLPAPERS.forEach((wp) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cc-wp-thumb" + (wp.id === currentWallpaper ? " active" : "");
+      btn.dataset.wp = wp.id;
+      btn.title = wp.name;
+      btn.setAttribute("aria-label", `Wallpaper: ${wp.name}`);
+      btn.innerHTML = thumbMarkup(wp);
+      // Simplify thumb blobs for strip (reuse same classes as cards)
+      btn.querySelectorAll(".thumb-blob").forEach((b) => {
+        b.style.filter = "blur(8px)";
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setWallpaper(wp.id);
+      });
+      ccWallpaperStrip.appendChild(btn);
     });
   }
 
@@ -188,14 +443,25 @@
 
   // ── Dock ──────────────────────────────────────────────────────
 
+  function bounceDockIcon(appId) {
+    const root = dockItems || dockEl;
+    const btn = root.querySelector(`.dock-item[data-dock="${appId}"]`);
+    if (!btn) return;
+    btn.classList.remove("bounce");
+    void btn.offsetWidth;
+    btn.classList.add("bounce");
+    setTimeout(() => btn.classList.remove("bounce"), 600);
+  }
+
   function buildDock() {
-    dockEl.innerHTML = "";
+    const root = dockItems || dockEl;
+    root.innerHTML = "";
     for (const id of DOCK_ORDER) {
       if (id === "|") {
         const sep = document.createElement("div");
         sep.className = "dock-sep";
         sep.setAttribute("aria-hidden", "true");
-        dockEl.appendChild(sep);
+        root.appendChild(sep);
         continue;
       }
       if (id === "trash") {
@@ -207,10 +473,7 @@
           <span class="dock-tooltip">Trash</span>
           <span class="dock-icon trash" aria-hidden="true">🗑</span>
           <span class="dock-dot"></span>`;
-        btn.addEventListener("click", () => {
-          // placeholder — ready for trash behavior
-        });
-        dockEl.appendChild(btn);
+        root.appendChild(btn);
         continue;
       }
       const app = APPS[id];
@@ -225,14 +488,15 @@
         <span class="dock-icon ${app.dockClass}" aria-hidden="true">${app.dockGlyph || ""}</span>
         <span class="dock-dot"></span>`;
       btn.addEventListener("click", () => openApp(id));
-      dockEl.appendChild(btn);
+      root.appendChild(btn);
     }
     refreshDockDots();
   }
 
   function refreshDockDots() {
+    const root = dockItems || dockEl;
     const openApps = new Set([...windows.values()].map((w) => w.appId));
-    dockEl.querySelectorAll(".dock-item[data-dock]").forEach((btn) => {
+    root.querySelectorAll(".dock-item[data-dock]").forEach((btn) => {
       const id = btn.dataset.dock;
       btn.classList.toggle("open", openApps.has(id));
     });
@@ -241,11 +505,11 @@
   // ── Window manager ────────────────────────────────────────────
 
   function openApp(appId) {
-    // Focus existing window of same app if only one allowed
     for (const [id, win] of windows) {
       if (win.appId === appId) {
         if (win.minimized) restoreWindow(id);
-        focusWindow(id);
+        else focusWindow(id);
+        bounceDockIcon(appId);
         return;
       }
     }
@@ -253,14 +517,15 @@
     const app = APPS[appId];
     if (!app) return;
 
+    bounceDockIcon(appId);
+
     const id = uid(appId);
     const el = document.createElement("div");
-    el.className = "window";
+    el.className = "window liquid-glass";
     el.dataset.windowId = id;
     el.style.width = `${app.width}px`;
     el.style.height = `${app.height}px`;
 
-    // Cascade position
     const offset = (windows.size % 6) * 28;
     const maxLeft = Math.max(40, window.innerWidth - app.width - 40);
     const maxTop = Math.max(40, window.innerHeight - app.height - 120);
@@ -268,21 +533,23 @@
     el.style.top = `${Math.min(40 + offset, maxTop)}px`;
 
     el.innerHTML = `
-      <div class="window-titlebar">
-        <div class="traffic-lights">
-          <button type="button" class="traffic close" data-action="close" aria-label="Close"></button>
-          <button type="button" class="traffic min" data-action="min" aria-label="Minimize"></button>
-          <button type="button" class="traffic max" data-action="max" aria-label="Zoom"></button>
+      ${liquidLayers("lg-tint-window")}
+      <div class="lg-content">
+        <div class="window-titlebar">
+          <div class="traffic-lights">
+            <button type="button" class="traffic close" data-action="close" aria-label="Close"></button>
+            <button type="button" class="traffic min" data-action="min" aria-label="Minimize"></button>
+            <button type="button" class="traffic max" data-action="max" aria-label="Zoom"></button>
+          </div>
+          <div class="window-title">${escapeHtml(app.title)}</div>
         </div>
-        <div class="window-title">${escapeHtml(app.title)}</div>
-      </div>
-      <div class="window-body"></div>
-      <div class="window-resize" aria-hidden="true"></div>`;
+        <div class="window-body"></div>
+        <div class="window-resize" aria-hidden="true"></div>
+      </div>`;
 
     const body = el.querySelector(".window-body");
     app.render(body);
 
-    // Traffic lights
     el.querySelector('[data-action="close"]').addEventListener("click", (e) => {
       e.stopPropagation();
       closeWindow(id);
@@ -296,14 +563,9 @@
       toggleMaximize(id);
     });
 
-    // Focus on mousedown
     el.addEventListener("mousedown", () => focusWindow(id));
-
-    // Drag
     setupDrag(el, id);
     setupResize(el, id, app);
-
-    // Double-click titlebar to zoom
     el.querySelector(".window-titlebar").addEventListener("dblclick", () => toggleMaximize(id));
 
     windowsRoot.appendChild(el);
@@ -314,39 +576,62 @@
 
   function closeWindow(id) {
     const win = windows.get(id);
-    if (!win) return;
-    win.el.remove();
-    windows.delete(id);
-    if (focusedId === id) {
-      focusedId = null;
-      // Focus next topmost
-      let best = null;
-      let bestZ = -1;
-      for (const [wid, w] of windows) {
-        if (w.minimized) continue;
-        const z = parseInt(w.el.style.zIndex || "0", 10);
-        if (z > bestZ) {
-          bestZ = z;
-          best = wid;
+    if (!win || win.el.classList.contains("closing")) return;
+
+    win.el.classList.add("closing");
+    win.el.classList.remove("focused");
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      win.el.remove();
+      windows.delete(id);
+      if (focusedId === id) {
+        focusedId = null;
+        let best = null;
+        let bestZ = -1;
+        for (const [wid, w] of windows) {
+          if (w.minimized) continue;
+          const z = parseInt(w.el.style.zIndex || "0", 10);
+          if (z > bestZ) {
+            bestZ = z;
+            best = wid;
+          }
         }
+        if (best) focusWindow(best);
+        else updateMenuAppName(null);
       }
-      if (best) focusWindow(best);
-      else updateMenuAppName(null);
-    }
-    refreshDockDots();
+      refreshDockDots();
+    };
+
+    win.el.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 250);
   }
 
   function minimizeWindow(id) {
     const win = windows.get(id);
-    if (!win) return;
-    win.minimized = true;
-    win.el.classList.add("minimized");
-    if (focusedId === id) {
-      focusedId = null;
-      updateMenuAppName(null);
-      win.el.classList.remove("focused");
-    }
-    refreshDockDots();
+    if (!win || win.minimized || win.el.classList.contains("minimizing")) return;
+
+    win.el.classList.add("minimizing");
+    win.el.classList.remove("focused");
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      win.minimized = true;
+      win.el.classList.add("minimized");
+      win.el.classList.remove("minimizing");
+      if (focusedId === id) {
+        focusedId = null;
+        updateMenuAppName(null);
+      }
+      refreshDockDots();
+    };
+
+    win.el.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 380);
   }
 
   function restoreWindow(id) {
@@ -354,6 +639,9 @@
     if (!win) return;
     win.minimized = false;
     win.el.classList.remove("minimized");
+    win.el.classList.add("restoring");
+    setTimeout(() => win.el.classList.remove("restoring"), 300);
+    focusWindow(id);
   }
 
   function toggleMaximize(id) {
@@ -404,6 +692,7 @@
       const win = windows.get(id);
       if (win?.maximized) return;
       dragging = true;
+      el.classList.add("is-moving");
       startX = e.clientX;
       startY = e.clientY;
       origLeft = parseFloat(el.style.left) || 0;
@@ -413,14 +702,15 @@
 
     window.addEventListener("mousemove", (e) => {
       if (!dragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      el.style.left = `${origLeft + dx}px`;
-      el.style.top = `${Math.max(0, origTop + dy)}px`;
+      el.style.left = `${origLeft + (e.clientX - startX)}px`;
+      el.style.top = `${Math.max(0, origTop + (e.clientY - startY))}px`;
     });
 
     window.addEventListener("mouseup", () => {
-      dragging = false;
+      if (dragging) {
+        dragging = false;
+        el.classList.remove("is-moving");
+      }
     });
   }
 
@@ -436,6 +726,7 @@
       const win = windows.get(id);
       if (win?.maximized) return;
       resizing = true;
+      el.classList.add("is-resizing");
       startX = e.clientX;
       startY = e.clientY;
       startW = el.offsetWidth;
@@ -446,14 +737,15 @@
 
     window.addEventListener("mousemove", (e) => {
       if (!resizing) return;
-      const w = Math.max(app.minWidth || 280, startW + (e.clientX - startX));
-      const h = Math.max(app.minHeight || 180, startH + (e.clientY - startY));
-      el.style.width = `${w}px`;
-      el.style.height = `${h}px`;
+      el.style.width = `${Math.max(app.minWidth || 280, startW + (e.clientX - startX))}px`;
+      el.style.height = `${Math.max(app.minHeight || 180, startH + (e.clientY - startY))}px`;
     });
 
     window.addEventListener("mouseup", () => {
-      resizing = false;
+      if (resizing) {
+        resizing = false;
+        el.classList.remove("is-resizing");
+      }
     });
   }
 
@@ -463,6 +755,7 @@
     apple: [
       { label: "About GlassOS", action: () => openApp("about") },
       { sep: true },
+      { label: "Wallpaper…", action: () => openApp("wallpaper") },
       { label: "System Settings…", disabled: true },
       { sep: true },
       { label: "Sleep", disabled: true },
@@ -483,12 +776,13 @@
       { label: "Paste", disabled: true, shortcut: "⌘V" },
     ],
     view: [
-      { label: "Show Desktop Icons", disabled: true },
+      { label: "Change Wallpaper…", action: () => openApp("wallpaper") },
       { label: "Enter Full Screen", action: () => focusedId && toggleMaximize(focusedId) },
     ],
     go: [
       { label: "Home", action: () => openApp("finder") },
       { label: "Notes", action: () => openApp("notes") },
+      { label: "Wallpaper", action: () => openApp("wallpaper") },
     ],
     window: [
       {
@@ -511,19 +805,18 @@
         },
       },
     ],
-    help: [
-      { label: "GlassOS Help", action: () => openApp("about") },
-    ],
+    help: [{ label: "GlassOS Help", action: () => openApp("about") }],
   };
 
   function showDropdown(anchor, items) {
     closeOverlays();
-    dropdown.innerHTML = "";
+    const host = dropdownContent || dropdown;
+    host.innerHTML = "";
     items.forEach((item) => {
       if (item.sep) {
         const sep = document.createElement("div");
         sep.className = "menu-sep";
-        dropdown.appendChild(sep);
+        host.appendChild(sep);
         return;
       }
       const row = document.createElement("button");
@@ -538,7 +831,7 @@
         closeOverlays();
         item.action?.();
       });
-      dropdown.appendChild(row);
+      host.appendChild(row);
     });
 
     const rect = anchor.getBoundingClientRect();
@@ -587,6 +880,12 @@
     });
   });
 
+  document.getElementById("ccOpenWallpaper").addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeOverlays();
+    openApp("wallpaper");
+  });
+
   const brightness = document.getElementById("brightness");
   brightness.addEventListener("input", () => {
     document.documentElement.style.setProperty("--brightness", brightness.value);
@@ -613,19 +912,30 @@
     const items = [
       { label: "New Folder", disabled: true },
       { sep: true },
-      { label: "Get Info", disabled: true },
-      { label: "Change Wallpaper…", disabled: true },
+      { label: "Change Wallpaper…", action: () => openApp("wallpaper") },
+    ];
+
+    WALLPAPERS.forEach((wp) => {
+      items.push({
+        label: `${wp.name}${wp.id === currentWallpaper ? "  ✓" : ""}`,
+        action: () => setWallpaper(wp.id),
+      });
+    });
+
+    items.push(
       { sep: true },
       { label: "Open Finder", action: () => openApp("finder") },
       { label: "Open Notes", action: () => openApp("notes") },
-      { label: "About GlassOS", action: () => openApp("about") },
-    ];
-    contextMenu.innerHTML = "";
+      { label: "About GlassOS", action: () => openApp("about") }
+    );
+
+    const host = contextContent || contextMenu;
+    host.innerHTML = "";
     items.forEach((item) => {
       if (item.sep) {
         const sep = document.createElement("div");
         sep.className = "menu-sep";
-        contextMenu.appendChild(sep);
+        host.appendChild(sep);
         return;
       }
       const row = document.createElement("button");
@@ -637,11 +947,11 @@
         closeOverlays();
         item.action?.();
       });
-      contextMenu.appendChild(row);
+      host.appendChild(row);
     });
     contextMenu.hidden = false;
     const x = Math.min(e.clientX, window.innerWidth - 220);
-    const y = Math.min(e.clientY, window.innerHeight - 200);
+    const y = Math.min(e.clientY, window.innerHeight - 280);
     contextMenu.style.left = `${x}px`;
     contextMenu.style.top = `${y}px`;
   });
@@ -688,7 +998,29 @@
 
   // ── Boot ──────────────────────────────────────────────────────
 
-  buildDock();
-  // Soft landing: open About once so the glass UI is obvious
-  setTimeout(() => openApp("about"), 280);
+  function boot() {
+    wallpaperEl.dataset.wallpaper = currentWallpaper;
+    applyWallpaperAnimState();
+    buildDock();
+    buildCcWallpaperStrip();
+
+    // Prefer reduced motion: skip theatrical boot
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduce) {
+      document.body.classList.remove("booting");
+      bootVeil.classList.add("done");
+      setTimeout(() => openApp("wallpaper"), 100);
+      return;
+    }
+
+    setTimeout(() => {
+      bootVeil.classList.add("done");
+      document.body.classList.remove("booting");
+    }, 900);
+
+    setTimeout(() => openApp("wallpaper"), 1400);
+  }
+
+  boot();
 })();

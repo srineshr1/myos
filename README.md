@@ -19,12 +19,26 @@ Or open `index.html` directly in a browser.
 | Piece | Behavior |
 |-------|----------|
 | **Menu bar** | Apple menu, File/Edit/View/…, clock, Control Center |
-| **Dock** | App icons, hover magnification, open-app dots |
-| **Windows** | Drag, resize, close / minimize / zoom, focus stacking |
+| **Dock** | App icons, hover magnification, bounce, open-app dots |
+| **Windows** | Drag, resize, animated open / close / minimize, zoom |
+| **Liquid glass** | Stable frost blur + tint + specular rims (no SVG displacement — that glitched) |
+| **Wallpapers** | 11 themes (blobs + pattern/photo); crossfade; saved in `localStorage` |
+| **Wallpaper app** | Full picker + motion on/off |
 | **Finder** | Sidebar + file grid (shell UI) |
 | **Notes** | Text editor; auto-saves to `localStorage` |
 | **About** | Version card |
-| **Desktop** | Icons (double-click to open), right-click menu |
+| **Desktop** | Icons (double-click), right-click wallpaper menu |
+| **Boot** | Logo veil → menubar / dock / icons animate in |
+
+## Change wallpaper
+
+- **Wallpaper** app (dock or desktop icon)
+- Control Center → wallpaper strip or **All…**
+- Right‑click desktop → **Change Wallpaper…**
+- Apple menu → **Wallpaper…**
+- View menu → **Change Wallpaper…**
+
+Choice persists across reloads. Toggle **Motion** in the Wallpaper app to pause blob animation.
 
 ## Shortcuts
 
