@@ -1,0 +1,1066 @@
+/* ═══════════════════════════════════════════
+   GlassOS — liquid glass desktop shell
+   ═══════════════════════════════════════════ */
+
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --text: rgba(255, 255, 255, 0.92);
+  --text-dim: rgba(255, 255, 255, 0.55);
+  --text-dark: rgba(0, 0, 0, 0.85);
+  --text-dark-dim: rgba(0, 0, 0, 0.5);
+
+  /* Liquid glass */
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  --glass-bg-solid: rgba(40, 42, 50, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-soft: rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.28),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+  --glass-blur: blur(40px) saturate(180%);
+
+  --menubar-h: 28px;
+  --dock-pad: 10px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --traffic-close: #ff5f57;
+  --traffic-min: #febc2e;
+  --traffic-max: #28c840;
+
+  --z-desktop: 1;
+  --z-windows: 10;
+  --z-menubar: 100;
+  --z-dropdown: 110;
+  --z-dock: 90;
+  --z-cc: 105;
+  --z-context: 120;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--text);
+  background: #0a0c14;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 2px;
+}
+
+/* ── Wallpaper ── */
+
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(160deg, #1a1440 0%, #0d2847 35%, #0a3d4a 65%, #1a1040 100%);
+  overflow: hidden;
+}
+
+.wallpaper-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.7;
+  animation: float 28s ease-in-out infinite;
+}
+
+.blob-1 {
+  width: 55vmax;
+  height: 55vmax;
+  top: -15%;
+  left: -10%;
+  background: radial-gradient(circle, #6b5cff 0%, #3d2db8 40%, transparent 70%);
+  animation-delay: 0s;
+}
+
+.blob-2 {
+  width: 50vmax;
+  height: 50vmax;
+  bottom: -20%;
+  right: -15%;
+  background: radial-gradient(circle, #00c2ff 0%, #0066aa 45%, transparent 70%);
+  animation-delay: -9s;
+  animation-duration: 34s;
+}
+
+.blob-3 {
+  width: 40vmax;
+  height: 40vmax;
+  top: 40%;
+  left: 40%;
+  background: radial-gradient(circle, #ff4d8d 0%, #a02060 50%, transparent 70%);
+  opacity: 0.45;
+  animation-delay: -16s;
+  animation-duration: 40s;
+}
+
+.wallpaper-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(4%, 3%) scale(1.05);
+  }
+  66% {
+    transform: translate(-3%, 5%) scale(0.97);
+  }
+}
+
+/* ── Liquid glass base ── */
+
+.glass {
+  background: var(--glass-bg-solid);
+  background-image: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+
+/* ── Menu bar ── */
+
+.menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--menubar-h);
+  z-index: var(--z-menubar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 10px;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  background: rgba(20, 22, 30, 0.35);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.menubar-left,
+.menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.menu-item,
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text);
+  transition: background 0.12s ease;
+}
+
+.menu-item:hover,
+.menu-item[aria-expanded="true"],
+.status-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.apple-menu {
+  padding: 0 8px;
+  margin-right: 2px;
+}
+
+.menu-app-name {
+  font-weight: 600;
+}
+
+.status-item {
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.status-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  min-width: 7.5em;
+  justify-content: flex-end;
+  letter-spacing: -0.02em;
+}
+
+/* ── Dropdown / context menus ── */
+
+.dropdown,
+.context-menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(36, 38, 48, 0.72);
+  font-size: 13px;
+  animation: pop-in 0.14s ease;
+}
+
+.context-menu {
+  z-index: var(--z-context);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  text-align: left;
+  gap: 24px;
+}
+
+.menu-row:hover:not(:disabled),
+.menu-row:focus-visible {
+  background: rgba(10, 132, 255, 0.85);
+  outline: none;
+}
+
+.menu-row:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.menu-row .shortcut {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.menu-row:hover .shortcut {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 5px 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Control Center ── */
+
+.control-center {
+  position: fixed;
+  top: calc(var(--menubar-h) + 8px);
+  right: 12px;
+  z-index: var(--z-cc);
+  width: 320px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(30, 32, 42, 0.55);
+  animation: pop-in 0.16s ease;
+}
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cc-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cc-connectivity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.cc-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cc-toggle .cc-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cc-toggle.active .cc-icon {
+  background: #0a84ff;
+}
+
+.cc-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cc-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.cc-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.cc-slider {
+  grid-column: 1 / -1;
+}
+
+.cc-slider input[type="range"] {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #fff;
+  height: 4px;
+  cursor: pointer;
+}
+
+/* ── Desktop ── */
+
+.desktop {
+  position: fixed;
+  top: var(--menubar-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-desktop);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  max-height: calc(100vh - var(--menubar-h) - 90px);
+}
+
+.desktop-icon {
+  width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  color: var(--text);
+  transition: background 0.12s;
+}
+
+.desktop-icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.desktop-icon.selected {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.desktop-icon-glyph {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.finder-glyph {
+  background: linear-gradient(160deg, #6ec8ff 0%, #1a7fd4 45%, #0a5a9e 100%);
+  position: relative;
+}
+
+.finder-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  transform: rotate(-45deg);
+}
+
+.notes-glyph {
+  background: linear-gradient(180deg, #fff8a0 0%, #f5d84a 100%);
+  position: relative;
+}
+
+.notes-glyph::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: rgba(180, 120, 20, 0.35);
+  box-shadow: 0 8px 0 rgba(180, 120, 20, 0.35), 0 16px 0 rgba(180, 120, 20, 0.35);
+}
+
+.about-glyph {
+  background: linear-gradient(145deg, #a8b0c0 0%, #5a6270 100%);
+  position: relative;
+}
+
+.about-glyph::after {
+  content: "i";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.desktop-icon-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Windows ── */
+
+.windows-root {
+  position: fixed;
+  inset: 0;
+  top: var(--menubar-h);
+  z-index: var(--z-windows);
+  pointer-events: none;
+}
+
+.window {
+  position: absolute;
+  min-width: 320px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: rgba(32, 34, 44, 0.55);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.05) 35%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(48px) saturate(180%);
+  -webkit-backdrop-filter: blur(48px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.4),
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: window-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.window.focused {
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.48),
+    0 6px 20px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 0.5px rgba(255, 255, 255, 0.15);
+}
+
+.window.minimized {
+  display: none;
+}
+
+.window.maximized {
+  border-radius: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.window-titlebar {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  cursor: grab;
+  position: relative;
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
+}
+
+.traffic-lights {
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.traffic {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  position: relative;
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.15);
+  transition: filter 0.1s;
+}
+
+.traffic:hover {
+  filter: brightness(1.08);
+}
+
+.traffic.close {
+  background: var(--traffic-close);
+}
+
+.traffic.min {
+  background: var(--traffic-min);
+}
+
+.traffic.max {
+  background: var(--traffic-max);
+}
+
+/* Glyphs on hover of traffic group */
+.traffic-lights:hover .traffic.close::after {
+  content: "×";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+
+.traffic-lights:hover .traffic.min::after {
+  content: "−";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+
+.traffic-lights:hover .traffic.max::after {
+  content: "+";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+
+.window-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  pointer-events: none;
+  letter-spacing: -0.01em;
+}
+
+.window:not(.focused) .window-title {
+  color: var(--text-dim);
+}
+
+.window:not(.focused) .traffic {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+.window:not(.focused) .traffic::after {
+  display: none !important;
+}
+
+.window-body {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+/* Resize handle */
+.window-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 3;
+}
+
+.window.maximized .window-resize {
+  display: none;
+}
+
+/* ── App content: Finder ── */
+
+.finder-layout {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  height: 100%;
+  min-height: 280px;
+}
+
+.finder-sidebar {
+  padding: 8px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.finder-section {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 8px 4px;
+}
+
+.finder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--text);
+}
+
+.finder-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.finder-item.active {
+  background: rgba(10, 132, 255, 0.55);
+}
+
+.finder-item .fi {
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+}
+
+.finder-content {
+  padding: 16px 20px;
+}
+
+.finder-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.finder-content p {
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  max-width: 42ch;
+}
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 12px;
+}
+
+.finder-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.finder-file:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.finder-file-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ── App content: Notes ── */
+
+.notes-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 260px;
+}
+
+.notes-toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notes-toolbar button {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.notes-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.notes-editor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  resize: none;
+  padding: 16px 20px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  outline: none;
+  user-select: text;
+}
+
+.notes-editor::placeholder {
+  color: var(--text-dim);
+}
+
+/* ── App content: About ── */
+
+.about-body {
+  padding: 36px 32px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  margin-bottom: 8px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(120, 140, 255, 0.25) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  backdrop-filter: blur(12px);
+}
+
+.about-body h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.about-body .version {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.about-body p {
+  max-width: 32ch;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+
+.about-body .hint {
+  margin-top: 16px;
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+/* ── Dock ── */
+
+.dock-wrap {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dock);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  border-radius: var(--radius-lg);
+  background: rgba(30, 32, 42, 0.4);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  max-width: calc(100vw - 24px);
+}
+
+.dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1), width 0.15s, height 0.15s;
+  transform-origin: bottom center;
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+  transform: scale(1.28) translateY(-8px);
+  outline: none;
+}
+
+.dock-item .dock-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  overflow: hidden;
+}
+
+.dock-item .dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(30, 32, 40, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s, transform 0.12s;
+  color: var(--text);
+}
+
+.dock-item:hover .dock-tooltip,
+.dock-item:focus-visible .dock-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.dock-item .dock-dot {
+  position: absolute;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.dock-item.open .dock-dot {
+  opacity: 1;
+}
+
+.dock-sep {
+  width: 1px;
+  height: 40px;
+  margin: 0 4px 6px;
+  background: rgba(255, 255, 255, 0.2);
+  align-self: flex-end;
+}
+
+/* Dock icon skins */
+.dock-icon.finder {
+  background: linear-gradient(160deg, #7ed0ff, #1a7fd4 50%, #0a5a9e);
+}
+.dock-icon.notes {
+  background: linear-gradient(180deg, #fff8a0, #f0c820);
+  color: #8a6010;
+  font-weight: 700;
+  font-size: 18px;
+}
+.dock-icon.about {
+  background: linear-gradient(145deg, #c0c8d4, #5a6270);
+  color: #fff;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+.dock-icon.trash {
+  background: linear-gradient(180deg, #e8ecf0, #a0a8b0);
+  font-size: 20px;
+}
+
+/* ── Brightness dimmer ── */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #000;
+  opacity: calc((100 - var(--brightness, 100)) / 100 * 0.55);
+  transition: opacity 0.15s;
+}
+
+/* ── Reduced motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-blob,
+  .window,
+  .dropdown,
+  .control-center,
+  .dock-item {
+    animation: none !important;
+    transition: none !important;
+  }
+}
